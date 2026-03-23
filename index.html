@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaveState</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SaveState">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>SaveState</h1>
+    <div class="header-actions">
+      <button id="btn-summary">Summary</button>
+      <button id="btn-bin">Bin<span id="bin-badge" class="bin-badge"></span></button>
+      <button id="btn-archive">Archive</button>
+      <button id="btn-add-domain">+ Domain</button>
+    </div>
+  </header>
+
+  <nav id="domain-tabs"></nav>
+
+  <main id="main-content">
+    <div id="no-domain" class="empty-state">
+      <p>No domains yet.</p>
+      <p>Create one to get started.</p>
+    </div>
+
+    <div id="summary-view" hidden>
+      <div id="summary-grid"></div>
+    </div>
+
+    <div id="bin-view" hidden>
+      <div class="domain-header">
+        <h2>Bin</h2>
+        <button id="btn-add-bin" class="btn-sm">+ Add</button>
+      </div>
+      <div id="bin-list"></div>
+    </div>
+
+    <div id="archive-view" hidden>
+      <div class="domain-header">
+        <h2>Completed</h2>
+      </div>
+      <div id="archive-list"></div>
+    </div>
+
+    <div id="domain-view" hidden>
+      <div class="domain-header">
+        <h2 id="domain-title"></h2>
+        <div class="domain-actions">
+          <button id="btn-edit-domain" class="btn-sm">Rename</button>
+          <button id="btn-delete-domain" class="btn-sm danger">Delete</button>
+        </div>
+      </div>
+
+      <div class="matrix">
+        <div class="quadrant q1" data-quadrant="1">
+          <div class="quadrant-header">
+            <div>
+              <span class="q-label">DO FIRST</span>
+              <span class="q-sub">Urgent + Important</span>
+            </div>
+            <span class="q-count" data-quadrant="1"></span>
+          </div>
+          <div class="task-list" data-quadrant="1"></div>
+          <button class="btn-add-task" data-quadrant="1">+ Add task</button>
+        </div>
+
+        <div class="quadrant q2" data-quadrant="2">
+          <div class="quadrant-header">
+            <div>
+              <span class="q-label">SCHEDULE</span>
+              <span class="q-sub">Not Urgent + Important</span>
+            </div>
+            <span class="q-count" data-quadrant="2"></span>
+          </div>
+          <div class="task-list" data-quadrant="2"></div>
+          <button class="btn-add-task" data-quadrant="2">+ Add task</button>
+        </div>
+
+        <div class="quadrant q3" data-quadrant="3">
+          <div class="quadrant-header">
+            <div>
+              <span class="q-label">DELEGATE</span>
+              <span class="q-sub">Urgent + Not Important</span>
+            </div>
+            <span class="q-count" data-quadrant="3"></span>
+          </div>
+          <div class="task-list" data-quadrant="3"></div>
+          <button class="btn-add-task" data-quadrant="3">+ Add task</button>
+        </div>
+
+        <div class="quadrant q4" data-quadrant="4">
+          <div class="quadrant-header">
+            <div>
+              <span class="q-label">ELIMINATE</span>
+              <span class="q-sub">Not Urgent + Not Important</span>
+            </div>
+            <span class="q-count" data-quadrant="4"></span>
+          </div>
+          <div class="task-list" data-quadrant="4"></div>
+          <button class="btn-add-task" data-quadrant="4">+ Add task</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Domain Modal -->
+  <div id="domain-modal" class="modal" hidden>
+    <div class="modal-content">
+      <h3 id="domain-modal-title">Add Domain</h3>
+      <label>
+        Name
+        <input type="text" id="domain-name-input" placeholder="e.g. Home Improvement" maxlength="60">
+      </label>
+      <div class="modal-actions">
+        <button id="domain-cancel" class="btn-ghost">Cancel</button>
+        <button id="domain-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal" hidden>
+    <div class="modal-content">
+      <h3 id="task-modal-title">Add Task</h3>
+      <label>
+        Title
+        <input type="text" id="task-title-input" placeholder="Task title" maxlength="120">
+      </label>
+      <label id="task-domain-label" hidden>
+        Domain
+        <select id="task-domain-input"></select>
+      </label>
+      <label>
+        Quadrant
+        <select id="task-quadrant-input">
+          <option value="1">Do First — Urgent + Important</option>
+          <option value="2">Schedule — Not Urgent + Important</option>
+          <option value="3">Delegate — Urgent + Not Important</option>
+          <option value="4">Eliminate — Not Urgent + Not Important</option>
+        </select>
+      </label>
+      <label>
+        Deadline <span class="label-hint">(optional)</span>
+        <input type="date" id="task-deadline-input">
+      </label>
+      <label>
+        Details <span class="label-hint">(optional)</span>
+        <textarea id="task-details-input" placeholder="Notes, links, context..."></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="task-cancel" class="btn-ghost">Cancel</button>
+        <button id="task-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bin Modal -->
+  <div id="bin-modal" class="modal" hidden>
+    <div class="modal-content">
+      <h3 id="bin-modal-title">Add to Bin</h3>
+      <label>
+        Title
+        <input type="text" id="bin-title-input" placeholder="What's on your mind?" maxlength="120">
+      </label>
+      <label>
+        Details <span class="label-hint">(optional)</span>
+        <textarea id="bin-details-input" placeholder="Notes, context..."></textarea>
+      </label>
+      <div class="modal-actions">
+        <button id="bin-cancel" class="btn-ghost">Cancel</button>
+        <button id="bin-save" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-overlay" hidden></div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
